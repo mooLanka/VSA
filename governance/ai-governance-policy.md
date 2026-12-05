@@ -1,11 +1,11 @@
-AI Governance Policy - VSA
-Project: VSA - desktop AI assistant (C++ / raylib / Ollama)
-Repository: github.com/mooLanka/VSA
-AI component: local language model llama3.2:1b served by Ollama at http://localhost:11434/api/generate (model.cpp, askModel())
-Policy owner: AI Product Manager
-Version: 1.0
-Effective date: 05 December 2026
-Next review: 05 December 2027
+## AI Governance Policy - VSA
+## Project: VSA - desktop AI assistant (C++ / raylib / Ollama)
+## Repository: github.com/mooLanka/VSA
+## AI component: local language model llama3.2:1b served by Ollama at http://localhost:11434/api/generate (model.cpp, askModel())
+## Policy owner: AI Product Manager
+## Version: 1.0
+## Effective date: 05 December 2026
+## Next review: 05 December 2027
 
 1. Purpose and Scope
 These safety rules apply to everyone who develops, uses, or runs the VSA application.
