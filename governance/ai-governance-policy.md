@@ -1,5 +1,5 @@
-AI Governance Policy — VSA
-Project: VSA — desktop AI assistant (C++ / raylib / Ollama)
+AI Governance Policy - VSA
+Project: VSA - desktop AI assistant (C++ / raylib / Ollama)
 Repository: github.com/mooLanka/VSA
 AI component: local language model llama3.2:1b served by Ollama at http://localhost:11434/api/generate (model.cpp, askModel())
 Policy owner: AI Product Manager
