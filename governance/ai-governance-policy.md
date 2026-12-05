@@ -1,228 +1,87 @@
-\# AI Governance Policy — VSA
+AI Governance Policy — VSA
+Project: VSA — desktop AI assistant (C++ / raylib / Ollama)
+Repository: github.com/mooLanka/VSA
+AI component: local language model llama3.2:1b served by Ollama at http://localhost:11434/api/generate (model.cpp, askModel())
+Policy owner: AI Product Manager
+Version: 1.0
+Effective date: 05 December 2026
+Next review: 05 December 2027
 
+1. Purpose and Scope
+These safety rules apply to everyone who develops, uses, or runs the VSA application.
 
+VSA reads what you enter. If the entered text matches a command from the permitted list (commands.txt), VSA runs the corresponding program. If not, the text is sent as a question to the language model that runs on your computer, and the response is displayed on the screen.
 
-\*\*Project:\*\* VSA — desktop AI assistant (C++ / raylib / Ollama)  
+The main purpose of these rules is to ensure that VSA operates safely, confidentially, and honestly for you. This document explains how data is processed, when human intervention is required, how the system behaves, and how events are recorded.
 
-\*\*Repository:\*\* github.com/Siddastiy/VSA  
+This policy covers the C++ core of the application (main.cpp, commands.cpp, platform_win.cpp, model.cpp) as well as the governance layer (app/privacy.py, app/human_review.py, app/audit_logger.py) and the command whitelist commands.txt.
 
-\*\*AI component:\*\* local LLM `llama3.2:1b` served by Ollama at `http://localhost:11434/api/generate` (`model.cpp`, function `askModel()`)  
+2. Data Protection
+Local processing. The model runs on your computer, so your texts do not leave it and are not sent anywhere.
 
-\*\*Policy owner:\*\* AI Product Manager  
+Personal data masking. Before a question reaches the model, VSA finds and replaces personal data — such as email addresses and phone numbers — with special labels ([EMAIL], [PHONE]). This way, the model never sees the actual data.
 
-\*\*Last review:\*\* 05 December 2026  
+Secrets. Passwords, access keys, and tokens must never appear in requests, in the list of commands, or in logs.
 
-\*\*Version:\*\* 1.0  
+Program execution. VSA can only run programs that are explicitly listed in the approved list (commands.txt). To add a new program, you need to obtain approval from the security team.
 
+3. Human Oversight
+No autonomous decisions. VSA does not make final decisions on important issues.
 
+When human review is required. If a request concerns money, loans, salaries, hiring, firing, or other serious decisions, VSA will not respond to it. Such requests are marked as requiring human review (PENDING_REVIEW) and are passed on to a human.
 
-\---
+User notification. You will receive a clear message stating that your request needs to be reviewed, rather than an automatic response.
 
+Change control. Changes to the list of permitted commands and to these review rules must be approved by a compliance officer before being implemented.
 
+4. Transparency
+AI disclosure. We always inform you that the response comes from artificial intelligence, not from a human. AI responses are displayed separately from system messages.
 
-\## 1. Purpose and Scope
+User caution. VSA warns you not to share personal data, even if there is automatic protection.
 
+Honest failure reporting. If the model cannot provide an answer, VSA honestly reports this rather than making something up.
 
+5. Audit Logging
+VSA maintains a simple log of important events with timestamps. The following events are recorded:
 
-VSA is a desktop assistant with a raylib-based graphical interface. It accepts
+A request from the user has been received.
 
-typed user input, attempts to match it against a whitelist of local commands
+Personal data has been detected and masked.
 
-stored in `commands.txt` (function `runCommand()` in `commands.cpp`), and, if
+The request has been flagged for human review.
 
-no command matches, forwards the raw input as a prompt to a locally hosted
+A command has been found and the program has been launched.
 
-language model (`askModel()` in `model.cpp`). The model's answer is rendered
+The model has generated a response or failed to do so.
 
-in the application window as yellow text.
+A governance control has been triggered.
 
+Data minimisation. The logs contain only event types and masked data. There are no unprocessed personal data, passwords, or keys.
 
+Retention and access. The logs are stored for ninety days, and only the security and operations teams have access to them.
 
-This policy governs all AI-mediated interactions of VSA: prompt construction,
+6. Incident Reporting
+What to report. Any suspicious issues — such as query injection attempts, accidental program launches, the discovery of personal data in the log, or harmful advice from the model — must be reported immediately to the security team.
 
-model invocation, command execution, data handling, logging, and human
+How to report. Messages can be sent via the internal incident portal or as a security issue in the repository (GitHub issue tagged security).
 
-oversight. It applies to developers, operators, and end users of the
+Severity and response. Incidents are rated as low, medium, or high. High-severity incidents require disabling the affected function until it is fixed.
 
-application, and covers both the C++ core and the Python governance layer
+Post-incident review. After each incident, the security team analyzes what happened and updates this policy and the risk register (governance/risk-register.csv) if necessary.
 
-(`app/privacy.py`, `app/human\_review.py`, `app/audit\_logger.py`).
+7. Automated Verification
+Governance controls are verified automatically. A GitHub Actions workflow (.github/workflows/governance-checks.yml) runs on every push and pull request and checks that:
 
+governance/risk-register.csv exists.
 
+governance/ai-governance-policy.md (this document) exists.
 
-\---
+Unit tests for PII protection pass (tests/test_privacy.py).
 
+Unit tests for human oversight pass (tests/test_human_review.py).
 
+Unit tests for audit logging pass (tests/test_audit_logging.py).
 
-\## 2. Data Protection
+The pipeline fails if a required file is missing or a governance test does not pass.
 
-
-
-\- \*\*Local inference only.\*\* User text is sent exclusively to the local Ollama
-
-&#x20; endpoint (`localhost:11434`). No data is transmitted to external or cloud
-
-&#x20; APIs. This significantly reduces the attack surface for data leakage.
-
-\- \*\*PII masking.\*\* Before a request reaches the model, email addresses and
-
-&#x20; phone numbers are detected and replaced with `\[EMAIL]` / `\[PHONE]` by the
-
-&#x20; governance layer (`app/privacy.py`, function `mask\_pii()`). Masking is
-
-&#x20; applied to every input that would otherwise be passed to `askModel()`.
-
-\- \*\*No secrets in prompts or logs.\*\* Passwords, API keys, tokens, and similar
-
-&#x20; secrets must never be included in user prompts, in `commands.txt`, or in
-
-&#x20; audit logs.
-
-\- \*\*Whitelisted command execution.\*\* Program execution is limited to entries
-
-&#x20; listed in `commands.txt`. Adding a new entry requires approval by the
-
-&#x20; Security Team. The current implementation uses substring matching
-
-&#x20; (`runCommand()`), which is a known risk and is mitigated by the whitelist
-
-&#x20; and by audit logging of every `COMMAND\_MATCHED` event.
-
-
-
-\---
-
-
-
-\## 3. Human Oversight
-
-
-
-\- Requests containing sensitive decision keywords (e.g., \*loan, salary, hire,
-
-&#x20; fire, approve, кредит, зарплата, увольнение, одобрить\*) are \*\*not\*\* answered
-
-&#x20; by the AI. They are flagged with status `PENDING\_REVIEW` and routed to a
-
-&#x20; human reviewer (`app/human\_review.py`).
-
-\- The assistant never issues a final decision on financial, employment, legal,
-
-&#x20; or medical matters; it only prepares context for the human reviewer.
-
-\- Changes to the command whitelist (`commands.txt`) and to the governance
-
-&#x20; controls require review by the Compliance Officer before deployment.
-
-\- A real employee dashboard or external approval system is not required; a
-
-&#x20; simulated human review workflow (status `PENDING\_REVIEW` + audit log entry)
-
-&#x20; is sufficient for the current version of the application.
-
-
-
-\---
-
-
-
-\## 4. Transparency
-
-
-
-\- Users are informed that VSA answers are AI-generated: model responses are
-
-&#x20; rendered separately from system messages (yellow text in the raylib UI) and
-
-&#x20; carry an AI-generated disclaimer in the help screen.
-
-\- Users are advised not to enter sensitive personal data. The PII masking
-
-&#x20; layer protects against accidental disclosure but does not replace user
-
-&#x20; caution.
-
-\- Model failures are reported honestly to the user (e.g., \*"Ollama doesn't
-
-&#x20; answer"\*, \*"Model doesn't work"\*) instead of silently returning fabricated
-
-&#x20; output.
-
-\- When a request is routed for human review, the user receives an explicit
-
-&#x20; message: \*"This request requires human review."\*
-
-
-
-\---
-
-
-
-\## 5. Audit Logging
-
-
-
-All key events are recorded with timestamps to `audit.log` via
-
-`app/audit\_logger.py` (`log\_event()`):
-
-
-
-| Event | Triggered when |
-
-|---|---|
-
-| `REQUEST\_RECEIVED` | user submits a message (presses Enter) |
-
-| `PII\_MASKING\_TRIGGERED` | email or phone number detected and masked |
-
-| `COMMAND\_MATCHED` | input matched a whitelisted command in `commands.txt` |
-
-| `HUMAN\_REVIEW\_REQUESTED` | request flagged as `PENDING\_REVIEW` |
-
-| `AI\_RESPONSE\_GENERATED` | model returned a successful answer |
-
-| `MODEL\_FAILURE` | Ollama request failed or returned non-200 |
-
-
-
-Logs store event types and masked details only — never raw PII, passwords, or
-
-keys. Log files are retained for 90 days. Access is restricted to the DevOps
-
-Engineer and the Security Team.
-
-
-
-\---
-
-
-
-\## 6. Incident Reporting
-
-
-
-\- Any suspected governance or security issue — prompt injection, unexpected
-
-&#x20; program launch via `ShellExecuteA`, PII appearing in logs, model outputting
-
-&#x20; harmful advice — must be reported immediately to the Security Team via the
-
-&#x20; internal incident portal or by opening a GitHub issue tagged `security`.
-
-\- Incidents are classified \*\*Low / Medium / High\*\* (see `governance/risk-register.csv`).
-
-&#x20; High-severity incidents require disabling the affected control path (e.g.,
-
-&#x20; command execution or AI answering) until remediation.
-
-\- The Security Team performs a post-incident review and updates this policy
-
-&#x20; and the risk register accordingly.
-
-\- Automated governance checks run on every push and pull request via the
-
-&#x20; GitHub Actions workflow `.github/workflows/governance-checks.yml`. A failing
-
-&#x20; check blocks the merge until the issue is resolved.
-
+Related documents: governance/risk-register.csv, app/privacy.py, app/human_review.py, app/audit_logger.py, .github/workflows/governance-checks.yml.
